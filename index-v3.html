@@ -1,0 +1,45 @@
+<!doctype html><html lang=pt-BR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Relato médico</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eef4f0;color:#17251d}main{max-width:820px;margin:auto;padding:18px 12px 40px}section,.card{background:#fff;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 2px 10px #0001}input,button{width:100%;padding:15px;border-radius:11px;font-size:1rem}input{border:1.5px solid #9db3a6;margin:6px 0 14px}button{border:0;background:#1e6b3e;color:#fff;font-weight:700;cursor:pointer}.big{padding:20px;font-size:1.2rem}.e{display:none;margin-top:14px;padding:12px;background:#fdecec;color:#7a1616;border-radius:10px;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.field{background:#f3f7f4;border-radius:12px;padding:12px}.field b{display:block;color:#14532d;margin-bottom:4px}.muted{color:#5b6b60}.tag{display:inline-block;background:#e7f2ea;color:#14532d;border-radius:999px;padding:3px 9px;font-size:.85rem;font-weight:700}details{border-top:1px solid #dde7df;padding:10px 0}summary{cursor:pointer;font-weight:700}.item{border-top:1px solid #e3ebe5;padding:13px 0}.item h4{margin:5px 0}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{background:#14532d;color:#fff;text-decoration:none;padding:9px 12px;border-radius:999px;font-weight:700;font-size:.92rem}[hidden]{display:none!important}h2{margin-top:4px}</style></head>
+<body><main>
+<section id=login><h1>Relato médico</h1><p>Só paciente e médico autorizados. Informe seu nome completo e o código de acesso.</p>
+<form id=form autocomplete=off><input id=nome placeholder="Nome completo" autocomplete=name required maxlength=120><input id=codigo placeholder="Código de acesso" type=password autocomplete=off required maxlength=128><button id=entrar>Entrar</button><div class=e id=e1 role=alert></div></form><p class=muted>O acesso é registrado.</p></section>
+<div id=portal hidden>
+<section><h1 id=titulo>Relato médico</h1><p class=muted id=resumo></p><button class=big id=pdf>Baixar relato em PDF</button><div class=e id=e2 role=alert></div>
+<p class=nav><a href="#ficha">Ficha</a><a href="#patologias">Patologias</a><a href="#linha">Linha do tempo</a><a href="#laudos">Laudos</a><a href="#cartas">Cartas INSS</a><a href="#receitas">Receitas</a><a href="#diario">Diário</a></p></section>
+<section id=ficha><h2>Ficha do paciente</h2><div class=grid id=campos></div></section>
+<section id=patologias><h2>Patologias</h2><div id=lista-patologias></div><p class=muted>Outras patologias podem ser acrescentadas depois, cada uma com sua linha do tempo, sem trocar o QR.</p></section>
+<section id=linha><h2>Relatos em ordem cronológica</h2><p class=muted>Resumo ano a ano. A descrição completa de cada fato está no PDF.</p><div id=anos></div></section>
+<section id=laudos><h2>Laudos e anexos</h2><p class=muted id=laudos-info></p><div id=lista-laudos></div></section>
+<section id=cartas><h2>Cartas para o INSS</h2><div id=lista-cartas></div></section>
+<section id=receitas><h2>Receitas</h2><div id=lista-receitas></div></section>
+<section id=diario><h2>Diário de sintomas (resumo)</h2><div id=lista-diario></div></section>
+</div></main>
+<script>
+var slug=new URLSearchParams(location.search).get("r")||"",ses=null,$=i=>document.getElementById(i);
+function erro(i,t){var e=$(i);e.textContent=t||"";e.style.display=t?"block":"none"}
+function el(tag,text,cls){var x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x}
+function dataBR(s){return s?new Date(s+"T12:00:00").toLocaleDateString("pt-BR"):"Sem data"}
+async function chamar(c){var r=await fetch("https://fkggnbomqnarnbxowghz.supabase.co/functions/v1/portal",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(c)}),d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.erro||"Falha de conexão.");return d}
+$("pdf").onclick=async()=>{erro("e2","");try{location.href=(await chamar({action:"download",session:ses,kind:"pdf"})).url}catch(e){erro("e2",e.message)}};
+function render(d){
+$("titulo").textContent=d.report.title||"Relato médico";$("pdf").disabled=!d.report.has_pdf;$("pdf").textContent=d.report.has_pdf?"Baixar relato em PDF":"PDF indisponível";
+var cartas=d.documents.filter(x=>x.kind=="carta_inss"),receitas=d.documents.filter(x=>x.kind=="receita");
+$("resumo").textContent=d.timeline.length+" fatos em ordem cronológica, "+d.attachments.length+" laudos/anexos, "+cartas.length+" cartas do INSS, "+receitas.length+" receitas e "+d.diary.length+" registros no diário.";
+var p=d.profile||{},campos=[["Nome",p.full_name],["Tipo sanguíneo",p.blood_type],["Alergias",p.allergies],["Remédios atuais",p.current_medications],["Cirurgias",p.surgeries],["Neuroestimulador",p.neurostimulator],["Contato de emergência",p.emergency_contact]];
+campos.forEach(c=>{var f=el("div",null,"field");f.append(el("b",c[0]),el("span",c[1]||"Não informado"));$("campos").append(f)});
+d.pathologies.forEach(x=>{var i=el("div",null,"item");i.append(el("span","Patologia","tag"),el("h4",x.name),el("p",x.description||""));$("lista-patologias").append(i)});
+var porAno={};d.timeline.forEach(x=>{(porAno[x.event_date.slice(0,4)]??=[]).push(x)});
+Object.keys(porAno).sort().forEach(ano=>{var det=el("details");det.open=true;det.append(el("summary",ano+" ("+porAno[ano].length+" fatos)"));
+porAno[ano].forEach(x=>{var i=el("div",null,"item");i.append(el("span",(x.category||"fato")+" • "+dataBR(x.event_date)+(x.date_approx?" (aproximado)":""),"tag"),el("h4",x.title));
+if(x.description)i.append(el("p",x.description));var meta=[x.doctor,x.place,x.date_note,x.attachment_count?x.attachment_count+" anexo(s) no PDF":null].filter(Boolean).join(" • ");if(meta)i.append(el("p",meta,"muted"));det.append(i)});$("anos").append(det)});
+$("laudos-info").textContent="Os "+d.attachments.length+" laudos/anexos estão dentro do PDF completo, ligados aos fatos da linha do tempo.";
+d.attachments.forEach((x,n)=>{var i=el("div",null,"item");i.append(el("h4","Laudo/anexo "+(n+1)),el("p",x.filename||"Arquivo","muted"));$("lista-laudos").append(i)});
+function docs(lista,id){lista.forEach(x=>{var i=el("div",null,"item");i.append(el("span",dataBR(x.doc_date),"tag"),el("h4",x.title));if(x.observation)i.append(el("p",x.observation));$(id).append(i)});if(!lista.length)$(id).append(el("p","Nenhum registro.","muted"))}
+docs(cartas,"lista-cartas");docs(receitas,"lista-receitas");
+d.diary.forEach(x=>{var i=el("div",null,"item");i.append(el("span",dataBR(x.entry_date),"tag"),el("p",x.description||""));var m=[x.pain_where?"Onde dói: "+x.pain_where:null,x.pain!=null?"Dor: "+x.pain:null,x.meds?"Remédios: "+x.meds:null,x.limitations?"Limitações: "+x.limitations:null].filter(Boolean).join(" • ");if(m)i.append(el("p",m,"muted"));$("lista-diario").append(i)});
+}
+$("form").onsubmit=async ev=>{ev.preventDefault();erro("e1","");var b=$("entrar");b.disabled=1;b.textContent="Conferindo...";
+try{ses=(await chamar({action:"login",slug,name:$("nome").value,code:$("codigo").value})).session;render(await chamar({action:"list",session:ses}));$("login").hidden=1;$("portal").hidden=0;$("codigo").value=""}
+catch(e){ses=null;erro("e1",e.message)}finally{b.disabled=0;b.textContent="Entrar"}};
+if(!slug)erro("e1","Endereço incompleto. Use o QR do paciente.");
+</script></body></html>
