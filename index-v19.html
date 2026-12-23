@@ -1,0 +1,455 @@
+<!doctype html><html lang=pt-BR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Relato médico</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eef4f0;color:#17251d}main{max-width:820px;margin:auto;padding:18px 12px 40px}section,.card{background:#fff;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 2px 10px #0001}input,button,textarea{width:100%;padding:15px;border-radius:11px;font-size:1rem}textarea{border:1.5px solid #9db3a6;margin:6px 0 14px;min-height:130px}input{border:1.5px solid #9db3a6;margin:6px 0 14px}button{border:0;background:#1e6b3e;color:#fff;font-weight:700;cursor:pointer}.big{padding:20px;font-size:1.2rem}.e{display:none;margin-top:14px;padding:12px;background:#fdecec;color:#7a1616;border-radius:10px;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.field{background:#f3f7f4;border-radius:12px;padding:12px}.field b{display:block;color:#14532d;margin-bottom:4px}.muted{color:#5b6b60}.tag{display:inline-block;background:#e7f2ea;color:#14532d;border-radius:999px;padding:3px 9px;font-size:.85rem;font-weight:700}details{border-top:1px solid #dde7df;padding:10px 0}summary{cursor:pointer;font-weight:700}.item{border-top:1px solid #e3ebe5;padding:13px 0}.item h4{margin:5px 0}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{background:#14532d;color:#fff;text-decoration:none;padding:9px 12px;border-radius:999px;font-weight:700;font-size:.92rem}[hidden]{display:none!important}h2{margin-top:4px}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.gal figure{margin:0;border:1px solid #dde7df;border-radius:12px;padding:8px;background:#fbfdfb}.gal img{width:100%;height:220px;object-fit:contain;background:#fff;border-radius:8px}.gal figcaption{font-size:.88rem;margin:7px 0}.gal a{display:block;text-align:center;background:#14532d;color:#fff;text-decoration:none;padding:9px;border-radius:9px;font-weight:700;margin-top:6px}.gal button{padding:9px;margin-top:6px;background:#e7f2ea;color:#14532d}select{width:100%;padding:15px;border-radius:11px;font-size:1rem;border:1.5px solid #9db3a6;margin:6px 0 14px;background:#fff}label{font-weight:700}
+.viewer{position:fixed;inset:0;z-index:50;background:#0d1711f2;color:#fff;overflow:auto;padding:12px}
+.viewer-inner{max-width:900px;margin:auto}
+.viewer-top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.viewer-top h2{margin:8px 0;font-size:1.15rem}
+.viewer-close,.viewer-arrow{width:auto;min-width:52px;padding:12px 16px;background:#fff;color:#14532d}
+.viewer-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:52vh;background:#fff;border-radius:16px;overflow:hidden;touch-action:pan-y;user-select:none}
+.viewer-stage img{max-width:100%;max-height:72vh;object-fit:contain;pointer-events:none}
+.viewer-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border-radius:999px;font-size:1.5rem;line-height:1;box-shadow:0 2px 10px #0004}
+.viewer-prev{left:8px}.viewer-next{right:8px}
+.viewer-meta{background:#fff;color:#17251d;border-radius:16px;padding:16px;margin-top:12px}
+.viewer-meta .motive{background:#f3f7f4;border-radius:10px;padding:10px;margin:10px 0}
+.viewer-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.viewer-dots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.viewer-dots button{width:auto;padding:9px 13px;background:#ffffff33;color:#fff}
+.viewer-dots button[aria-current="true"]{background:#fff;color:#14532d}
+.viewer-zoombar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;margin-top:12px}.viewer-zoombar button{min-height:60px;font-size:1.05rem}.viewer-zoom-main{background:#f59e0b;color:#111827;font-size:1.2rem!important}.viewer-zoombar button:disabled{opacity:.45;cursor:not-allowed}.viewer-stage.ampliado{touch-action:none;cursor:grab}.viewer-stage.ampliado:active{cursor:grabbing}.viewer-stage.ampliado img{transition:none;will-change:transform}.viewer-zoom-status{text-align:center;font-weight:700;margin-top:8px}
+@media(max-width:640px){.viewer-zoombar{grid-template-columns:1fr 1fr}.viewer-zoom-main{grid-column:1/-1}}
+.pat-card{display:block;width:100%;text-align:left;background:#fbfdfb;color:#17251d;border:2px solid #cfe0d4;border-radius:14px;padding:16px;margin:10px 0;font-weight:400}.pat-card h4{margin:6px 0;font-size:1.25rem}.pat-card .abrir{display:inline-block;background:#14532d;color:#fff;border-radius:999px;padding:9px 14px;font-weight:700;margin-top:6px}.pat-card[aria-expanded="true"]{border-color:#14532d;background:#eef7f0}.group-badge{display:inline-block;background:#14532d;color:#fff;border-radius:999px;padding:4px 9px;font-weight:700;font-size:.85rem;margin:4px 0}
+.thumb-btn{width:auto;padding:0;background:none;margin:6px 6px 0 0}
+.tipo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 14px}.tipo label{border:2px solid #9db3a6;border-radius:12px;padding:14px 6px;text-align:center;cursor:pointer;background:#fff}.tipo input{width:auto;margin:0 4px 0 0;padding:0}.tipo label:has(input:checked){border-color:#14532d;background:#e7f2ea;color:#14532d}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filtros button{width:auto;padding:13px 16px;background:#e7f2ea;color:#14532d;border:2px solid #cfe0d4}.filtros button[aria-pressed=true]{background:#14532d;color:#fff;border-color:#14532d}.rapido-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.rapido-card{background:#f3f7f4;border-radius:12px;padding:14px;text-align:left;color:#17251d}.rapido-card b{display:block;font-size:1.35rem;color:#14532d}.busca-linha{display:grid;grid-template-columns:1fr 220px;gap:10px}@media(max-width:560px){.busca-linha{grid-template-columns:1fr}}
+@media(max-width:420px){.tipo{grid-template-columns:1fr}}
+@media(max-width:560px){.viewer{padding:8px}.viewer-stage{min-height:46vh}.viewer-arrow{min-width:46px;padding:10px 12px}.viewer-actions{grid-template-columns:1fr}}
+.topo-sair{position:sticky;top:0;z-index:40;background:#eef4f0;padding:10px 0}.topo-sair button{background:#8f1d1d;color:#fff;font-size:1.25rem;padding:18px;border:3px solid #5f1010;box-shadow:0 3px 12px #0003}
+.resumo-extenso h3{margin:18px 0 6px;color:#14532d}.resumo-extenso p{line-height:1.55;margin:6px 0}.resumo-extenso ul{line-height:1.5;padding-left:22px}.resumo-aviso{background:#fff7e6;border:1px solid #e5c07b;border-radius:12px;padding:12px}.resumo-bloco{background:#fbfdfb;border:1px solid #dde7df;border-radius:14px;padding:14px;margin:10px 0}.resumo-toggle{background:#14532d;margin-top:10px}
+.ficha-acoes{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.ficha-acoes button{flex:1 1 220px;min-height:56px;font-size:1.05rem}.ficha-editar{background:#14532d}.ficha-cancelar{background:#e7f2ea;color:#14532d;border:2px solid #9db3a6}.ficha-form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.ficha-form .larga{grid-column:1/-1}.ficha-form textarea{min-height:96px}.ficha-ok{color:#14532d;font-weight:700}@media(max-width:640px){.ficha-form{grid-template-columns:1fr}.ficha-acoes button{flex:1 1 100%}}
+.fato-acoes{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.fato-acoes button{flex:1 1 180px;min-height:52px}.fato-editar{background:#14532d;color:#fff}.fato-cancelar{background:#e7f2ea;color:#14532d;border:2px solid #9db3a6}.fato-form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;background:#fbfdfb;border:2px solid #cfe0d4;border-radius:14px;padding:14px;margin:10px 0}.fato-form .larga{grid-column:1/-1}.fato-form textarea{min-height:120px}.fato-ok{color:#14532d;font-weight:700}.editado{background:#fff7e6;color:#7a4b00}
+@media(max-width:640px){.fato-form{grid-template-columns:1fr}.fato-acoes button{flex-basis:100%}}
+.arquivo-lista{margin-top:12px;text-align:left}.arquivo-item{border-top:1px solid #dde7df;padding:12px 0}.arquivo-item h5{margin:6px 0;font-size:1rem}.arquivo-thumb{display:inline-block;vertical-align:top;margin:6px 10px 10px 0;max-width:170px}.arquivo-thumb .fato-acoes{margin:6px 0}.arquivo-thumb .fato-form{min-width:min(520px,86vw)}
+.senha-wrap{position:relative;margin:6px 0 14px}.senha-wrap input{margin:0;padding-right:154px}.senha-olho{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:auto;min-width:136px;min-height:48px;padding:10px 12px;background:#e7f2ea;color:#14532d;border:2px solid #9db3a6;display:flex;align-items:center;justify-content:center;gap:7px}.senha-olho svg{width:24px;height:24px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.senha-olho .olho-fechado{display:none}.senha-olho[aria-pressed=true]{background:#14532d;color:#fff;border-color:#14532d}.senha-olho[aria-pressed=true] .olho-aberto{display:none}.senha-olho[aria-pressed=true] .olho-fechado{display:block}.senha-olho:focus-visible{outline:3px solid #14532d;outline-offset:2px}@media(max-width:420px){.senha-wrap input{padding-right:126px}.senha-olho{min-width:110px;padding:10px 8px}}
+</style></head>
+<body><main>
+<section id=login><h1>Relato médico</h1><p>Escolha quem você é, informe seu nome e o código. Médico e fisioterapeuta entram direto, só para ler.</p>
+<form id=form autocomplete=off>
+<div class=tipo role=radiogroup aria-label="Tipo de acesso">
+<label><input type=radio name=tipo value=paciente checked>Paciente</label>
+<label><input type=radio name=tipo value=medico>Médico</label>
+<label><input type=radio name=tipo value=fisioterapeuta>Fisioterapeuta</label>
+</div>
+<input id=nome placeholder="Nome completo" autocomplete=name required maxlength=120><div class=senha-wrap><input id=codigo placeholder="Código de acesso" type=password autocomplete=off autocapitalize=none spellcheck=false required maxlength=128 aria-label="Código de acesso"><button type=button id=mostrar-codigo class=senha-olho aria-controls=codigo aria-pressed=false aria-label="Mostrar código de acesso" title="Mostrar código"><svg aria-hidden=true focusable=false viewBox="0 0 24 24"><g class=olho-aberto><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx=12 cy=12 r=3/></g><g class=olho-fechado><path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.2 3.5M6.6 7.1A16.9 16.9 0 0 0 2 12s3.5 6 10 6c1.5 0 2.9-.3 4.1-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></g></svg><span id=mostrar-codigo-texto>Mostrar</span></button></div><button id=entrar>Entrar</button><div class=e id=e1 role=alert></div></form><p class=muted>O acesso é registrado com nome e tipo escolhido.</p></section>
+<div id=portal hidden>
+<div class=topo-sair><button type=button id=sair aria-label="Sair do portal">SAIR</button></div>
+<section><h1 id=titulo>Relato médico</h1><p class=muted id=resumo></p><button class=big id=pdf>Baixar relato em PDF</button><div class=e id=e2 role=alert></div>
+<p class=nav><a href="#resumo-extenso">Resumo extenso</a><a href="#rapido">Por tipo/data</a><a href="#ficha">Ficha</a><a href="#patologias">Patologias</a><a href="#linha">Linha do tempo</a><a href="#laudos">Laudos</a><a href="#cartas">Cartas INSS</a><a href="#receitas">Receitas</a><a href="#fotos">Fotos</a><a href="#diario">Diário</a><a href="#anotacoes">Anotações</a></p></section>
+
+<section id=resumo-extenso class=resumo-extenso>
+<h2>Resumo extenso do relato</h2>
+<p class=resumo-aviso><b>Para leitura rápida do profissional:</b> este resumo junta o relato do paciente e os laudos reunidos no portal. Ele não inventa diagnóstico, não substitui exame físico nem a leitura dos laudos e imagens originais. Abaixo dele continuam os botões por tipo de exame, a busca e a ordem por data.</p>
+<button type=button id=resumo-toggle class=resumo-toggle aria-expanded=true aria-controls=resumo-corpo>Ocultar resumo extenso</button>
+<div id=resumo-corpo>
+<div class=resumo-bloco><h3>1. Como começou</h3>
+<p>O relato começa em 2015, com dor nas costas do lado direito. No dia seguinte, ao trabalhar, as pernas estavam queimando e cansadas. A tomografia lombar de 03/09/2015 descreveu abaulamentos em L3-L4 e L4-L5. Na época, segundo o paciente, foi dito que estava normal e que ele deveria fazer academia.</p>
+<p>Em 2017, já havia dificuldade para andar, tropeços, falta de força, dor no abdome direito, dor e choque no lado direito do escroto e do pênis, dormência nas duas pernas, pior à direita, alcançando panturrilha, coxa e nádega; à esquerda havia dormência e choque em tornozelo, pés e dedos. As pernas queimavam, com sensação descrita como navalha e choques intensos. Foi indicada fisioterapia, mas também foi relatada instabilidade óssea e necessidade de cirurgia.</p></div>
+
+<div class=resumo-bloco><h3>2. O centro do problema nos exames: L5-S1</h3>
+<p>A leitura conjunta registrada no portal aponta L5-S1 como centro da história. A ressonância lombar de 14/10/2017 já mostrava abaulamento em L5-S1, protrusão foraminal direita, fissura do ânulo e redução dos forames, pior à direita. A eletroneuromiografia de 19/11/2017 concluiu sinais radiculopáticos crônicos L5 bilateralmente, predominando à direita, em grau leve/moderado.</p>
+<p>Exames de outras regiões também estão no histórico: ressonância de abdome/pelve em 2017, ressonância cervical em 2017, ressonância dorsal em 2018, videocolonoscopia em 2018, tomografia de abdome total com contraste em 2020 e ultrassonografia de abdome superior em 2021. Nos laudos reunidos, esses exames não mostraram uma causa abdominal que explicasse sozinha a dor do lado direito; a colonoscopia foi descrita como normal e a tomografia abdominal de 2020 não descreveu alterações importantes nos órgãos avaliados, registrando também a artrodese em L5-S1.</p></div>
+
+<div class=resumo-bloco><h3>3. Cirurgias e neuroestimulador</h3>
+<ul>
+<li><b>30/03/2018:</b> primeira cirurgia da coluna.</li>
+<li><b>2018 a 2019:</b> o paciente relata dor persistente, locomoção reduzida, mesmos sintomas e sensação de ferro cutucando as costas, mesmo com fisioterapia.</li>
+<li><b>17/08/2018:</b> eletroneuromiografia com sinais radiculopáticos crônicos em território L5 bilateralmente, predominando à direita, em grau moderado(+), com recidiva de dor e paresia após melhora inicial.</li>
+<li><b>27/02/2019:</b> ressonância já com artrodese L5-S1, parafuso direito de S1 medializado, tecido de cicatrização e conflito radicular à direita. O motivo relatado foi muita dor ao andar, coceira, irritação e choque dia e noite, com queimação nas pernas.</li>
+<li><b>05/07/2019:</b> segunda cirurgia lombar, com troca de parafusos e hastes. O anatomopatológico do disco L5-S1 descreveu fragmento de cartilagem com alterações degenerativas crônicas, sem indícios de malignidade.</li>
+<li><b>15/09/2020:</b> implante de neuroestimulador. O paciente relata que o aparelho cobre parte da dor, mas não resolve a causa mecânica; em 2026, consta que dói ao ligar e que carta médica de 17/11/2026 descreve aparelho em final de vida útil, lombalgia e ciatalgia bilateral piores e encaminhamento à neurocirurgia pelo SUS.</li>
+</ul></div>
+
+<div class=resumo-bloco><h3>4. Depois de 2019: melhora parcial, mas sinais continuam</h3>
+<p>A tomografia lombar de 15/01/2020 descreveu artrodese L5-S1 com prótese discal, canal normal e forames livres. Mesmo assim, a eletroneuromiografia de 27/02/2020 concluiu sinais radiculopáticos crônicos L5(+), S1/S2 bilateralmente, em grau moderado(+), com parestesia perineal e câimbras registradas no laudo.</p>
+<p>A cintilografia óssea com SPECT de 19/10/2021 descreveu tênue aumento de atividade osteoblástica à direita de L5/S1, na região do parafuso em S1. Raios-X de 2020, 2021 e 2022 acompanham artrodese L5-S1, hastes, parafusos, cage/expansor discal e neuroestimulador.</p>
+<p>A tomografia lombar de 12/12/2023 descreveu abaulamentos L3-L4 e L4-L5 comprimindo o saco dural, redução da porção inferior do forame L4-L5 esquerdo, prótese discal em L5-S1, artrodese bilateral em L5 e S1, discreta reabsorção óssea ao redor dos parafusos de S1 e atrofia da musculatura paravertebral posterior no sítio cirúrgico.</p></div>
+
+<div class=resumo-bloco><h3>5. Pés</h3>
+<p>As ressonâncias dos antepés de 22/12/2021 não descreveram neuroma interdigital nem ruptura da placa plantar que explicasse sozinha o quadro. O motivo relatado pelo paciente é dor nos dois pés da ponta do dedão até o calcanhar, queimação e dor forte até hoje, com sensação de dedos do meio sendo cortados, pior ao andar muito. Ele relata vários especialistas sem resolução e palmilha ortopédica de R$ 750 que ajudou no início e depois perdeu efeito. A leitura conjunta registra que isso precisa ser correlacionado com exame neurológico e da coluna, sem afirmar prova de origem apenas pelo laudo do pé.</p></div>
+
+<div class=resumo-bloco><h3>6. Episódio de março de 2026 e piora depois dele</h3>
+<p>Em março de 2026, data aproximada relatada pelo paciente, ele perdeu a sensibilidade entre as pernas e travou o lado direito. Ficou deitado sem se mexer e depois relaxou, como se algo encaixasse ou fosse para o lugar. Em seguida sentiu um beliscão no lado direito do pênis, pegando também o abdome. A urina saiu normal. Ele relata que contou tudo ao médico e que o médico não falou nada.</p>
+<p>Depois daquele dia, passou a sentir muito mais: mais dificuldade nas coisas de casa e para ficar em pé por muito tempo; logo dói o lado direito do abdome e precisa buscar lugar para deitar ou sentar, como se fosse ficando fraco nas pernas. Os beliscões no pênis do lado direito ficaram mais frequentes, as pernas passaram a queimar também e, às vezes, sente um movimento do lado direito para a esquerda, algo que não sentia depois da cirurgia de 2019. Olhando a folha 3D da tomografia de 13/08/2018, ele descreve a sensação como se a vértebra entortasse para a esquerda e o ferro de sustentação fosse junto; isso é relato de sensação, não prova de movimento atual.</p></div>
+
+<div class=resumo-bloco><h3>7. Tomografia mais recente e sintomas atuais relatados</h3>
+<p>A tomografia lombar de 03/07/2026 descreve artrodese L5-S1, redução do espaço L5-S1, abaulamento posterior com componentes osteofíticos comprimindo a face ventral do saco dural, redução das amplitudes foraminais e sinais de compressão da raiz emergente direita. O motivo relatado para esse exame foi dor que voltou parecida com 2019, sensação de algo soltando/encavalando e depois voltando ao local, travamento da perna por uma hora naquele período, choques mais intensos, dormência, andar tropeçando, falta de força, dor no abdome e choque no lado direito do escroto e do pênis.</p>
+<p>Nos relatos recentes constam dor e dormência nas pernas, maior à direita, tropeços, falta de força, demora para levantar da cama, quase queda, queimação nas pernas e pés, beliscões no lado direito do pênis, dor no abdome direito ao ficar em pé ou andar, necessidade de sentar/deitar e prisão de ventre quando fica muito tempo em pé ou faz caminhada longa, que só passa depois de deitar ou tomar remédio para dor e inflamação relatado pelo paciente. Também consta que andar muito pode deixá-lo dias de cama, sem força nas pernas, e que o trajeto até o mercado já provoca tropeços e necessidade de andar bem devagar.</p></div>
+
+<div class=resumo-bloco><h3>8. Leitura conjunta registrada no portal</h3>
+<p>A leitura conjunta de 23/12/2026, feita como preparação para consulta e não como diagnóstico, resume: história longa e coerente centrada em L5-S1; alteração já em 2017; cirurgia em 2018 sem resolução completa; em 2019 parafuso direito de S1 medializado, cicatrização e conflito radicular direito; tomografia de 2020 com canal normal/forames livres; cintilografia de 2021 com atividade óssea direita em L5/S1 perto do parafuso; tomografia de 2026 novamente com compressão do saco dural e sinais de compressão da raiz direita em L5-S1. As eletroneuromiografias de 2017, 2018 e 2020 sustentam acometimento radicular bilateral L5 e depois L5/S1/S2, pior à direita, conforme os laudos. Cervical e dorsal têm degeneração descrita, sem lesão medular descrita nos laudos reunidos. Abdome não mostrou causa para a dor direita nos exames reunidos. O coração ainda precisa entrar com documento próprio quando o paciente enviar.</p></div>
+
+<div class=resumo-bloco><h3>9. Perguntas para o médico responder com exame e imagens</h3>
+<ul>
+<li>Hoje, onde está a compressão: forame, recesso lateral, canal, cicatriz, parafuso/material, instabilidade ou outro ponto?</li>
+<li>Quais raízes estão afetadas agora e isso combina com força, reflexos, sensibilidade, marcha, tropeços e quase queda?</li>
+<li>O episódio de março de 2026, com perda de sensibilidade entre as pernas, travamento direito, urina normal e piora depois, muda a urgência ou o tipo de exame necessário?</li>
+<li>Prisão de ventre ao ficar em pé/caminhar muito, beliscões no pênis direito, queimação, dormência e movimento direita-esquerda entram no mesmo quadro ou precisam investigação separada?</li>
+<li>A artrodese está consolidada? Há afrouxamento, reabsorção ao redor dos parafusos, movimento do segmento ou problema do material?</li>
+<li>O neuroestimulador em final de vida útil, que dói ao ligar, está mascarando problema mecânico que continua? Qual equipe deve revisar aparelho, eletrodos e condições para novos exames?</li>
+<li>Precisa repetir eletroneuromiografia, pedir ressonância se o aparelho permitir, tomografia dinâmica, raio-X em posições ou outro exame que mude a conduta?</li>
+<li>Qual é o plano: fisioterapia, medicação, bloqueio, revisão cirúrgica, neurocirurgia, neurologia ou acompanhamento com prazo e sinais de retorno urgente?</li>
+</ul>
+<p><b>Sinais para procurar atendimento urgente se aparecerem:</b> não conseguir urinar, perda nova de controle de urina ou fezes, perda de sensibilidade entre as pernas/períneo, fraqueza rapidamente progressiva, não conseguir andar, queda com trauma, dor testicular súbita/intensa ou inchaço, febre com dor lombar intensa, ou sinais de infecção no neuroestimulador.</p></div>
+</div>
+</section>
+<section id=rapido><h2>Resumo rápido</h2><div class=rapido-grid id=resumo-rapido></div>
+<h3>Ver por tipo de exame</h3><div class=filtros id=filtros></div>
+<div class=busca-linha><div><label>Buscar</label><input id=busca placeholder="Ex.: tomografia 2026, pé, cirurgia"></div>
+<div><label>Ordem por data</label><select id=ordem><option value=desc>Mais recente primeiro</option><option value=asc>Mais antiga primeiro</option></select></div></div>
+<p class=muted id=resultado-info></p><div id=resultados></div></section>
+<section id=adicionar hidden><h2>Adicionar foto ou documento</h2><p class=muted>Só você, paciente, vê este botão. A foto entra direto no portal, atrás do mesmo QR. Médico e fisioterapeuta não conseguem enviar.</p>
+<label>Patologia</label><select id=up-patologia><option value=coluna>Coluna</option><option value=coracao>Coração</option><option value=outras>Outras</option></select>
+<label>Tipo</label><select id=up-tipo><option value=laudo>Laudo / exame</option><option value=carta>Carta para o INSS</option><option value=receita>Receita</option><option value=foto>Foto</option></select>
+<label>Título</label><input id=up-titulo placeholder="Ex.: Tomografia da coluna 2026" maxlength=160>
+<label>Por que foi pedido / relato ligado</label><textarea id=up-motivo maxlength=1000 placeholder="Ex.: dor que voltou, perna travando..."></textarea>
+<label>Data do documento</label><input id=up-data type=date>
+<label>Foto ou PDF</label><input id=up-arquivo type=file accept="image/*,.pdf">
+<button id=up-btn>Adicionar ao portal</button><div class=e id=e3 role=alert></div><p class=muted id=up-ok></p></section>
+<section id=escrever hidden><h2>Escrever no portal</h2><p class=muted id=escrever-info></p>
+<label>Patologia</label><select id=nota-patologia><option value=coluna>Coluna</option><option value=coracao>Coração</option><option value=outras>Outras</option></select>
+<label>Título</label><input id=nota-titulo maxlength=160 placeholder="Ex.: Como estou hoje">
+<label>Data</label><input id=nota-data type=date>
+<label>Texto</label><textarea id=nota-texto maxlength=20000 placeholder="Escreva aqui..."></textarea>
+<button id=nota-btn>Salvar anotação</button><div class=e id=e4 role=alert></div><p class=muted id=nota-ok></p></section>
+<section id=permissao hidden><h2>Permissão para médico e fisioterapeuta</h2><p class=muted>Você decide: médico e fisioterapeuta podem acrescentar observações escritas no portal? Sem liberar, eles só leem.</p>
+<button id=perm-btn></button><div class=e id=e5 role=alert></div></section>
+<section id=anotacoes><h2>Anotações escritas</h2><div id=lista-notas></div></section>
+<section id=ficha><h2>Ficha do paciente</h2>
+<p class=muted id=ficha-info></p><p class=muted id=ficha-atualizada></p>
+<div class=grid id=campos></div>
+<div class=ficha-acoes><button type=button id=ficha-editar class=ficha-editar hidden>EDITAR FICHA</button></div>
+<form id=ficha-form class=ficha-form hidden autocomplete=off>
+<div><label for=ficha-nome>Nome exibido na ficha</label><input id=ficha-nome maxlength=160 autocomplete=name></div>
+<div><label for=ficha-telefone>Telefone</label><input id=ficha-telefone maxlength=60 type=tel autocomplete=tel inputmode=tel></div>
+<div class=larga><label for=ficha-endereco>Endereço</label><input id=ficha-endereco maxlength=500 autocomplete=street-address></div>
+<div><label for=ficha-emergencia>Contato de emergência</label><input id=ficha-emergencia maxlength=300></div>
+<div><label for=ficha-sangue>Tipo sanguíneo</label><input id=ficha-sangue maxlength=20></div>
+<div class=larga><label for=ficha-alergias>Alergias</label><textarea id=ficha-alergias maxlength=1000></textarea></div>
+<div class=larga><label for=ficha-remedios>Remédios atuais</label><textarea id=ficha-remedios maxlength=2000></textarea></div>
+<div class=larga><label for=ficha-cirurgias>Cirurgias</label><textarea id=ficha-cirurgias maxlength=1000></textarea></div>
+<div class=larga><label for=ficha-neuro>Neuroestimulador</label><textarea id=ficha-neuro maxlength=1000></textarea></div>
+<div class=larga><label for=ficha-observacoes>Observações</label><textarea id=ficha-observacoes maxlength=3000></textarea></div>
+<div class="ficha-acoes larga"><button type=submit id=ficha-salvar>Salvar ficha</button><button type=button id=ficha-cancelar class=ficha-cancelar>Cancelar</button></div>
+<div class="e larga" id=e-ficha role=alert></div>
+</form>
+<p class=ficha-ok id=ficha-ok role=status></p></section>
+<section id=patologias><h2>Patologias</h2><p class=muted>Toque numa patologia para escrever, adicionar foto/documento e ver as anotações dela.</p><div id=lista-patologias></div><p class=muted>Outras patologias podem ser acrescentadas depois, cada uma com sua linha do tempo, sem trocar o QR.</p></section>
+<section id=patologia-detalhe hidden><h2 id=pat-titulo></h2><p class=muted id=pat-desc></p>
+<div id=pat-escrever><h3>Escrever nesta patologia</h3><p class=muted id=pat-escrever-info></p>
+<label>Título</label><input id=pat-nota-titulo maxlength=160 placeholder="Ex.: Como estou hoje">
+<label>Data</label><input id=pat-nota-data type=date>
+<label>Texto</label><textarea id=pat-nota-texto maxlength=20000 placeholder="Escreva aqui..."></textarea>
+<button id=pat-nota-btn>Salvar anotação</button><div class=e id=pat-e-nota role=alert></div><p class=muted id=pat-nota-ok></p></div>
+<div id=pat-adicionar><h3>Adicionar foto ou documento nesta patologia</h3>
+<label>Tipo</label><select id=pat-up-tipo><option value=laudo>Laudo / exame</option><option value=carta>Carta para o INSS</option><option value=receita>Receita</option><option value=foto>Foto</option></select>
+<label>Título</label><input id=pat-up-titulo maxlength=160 placeholder="Ex.: Exame do coração">
+<label>Por que foi pedido / relato ligado</label><textarea id=pat-up-motivo maxlength=1000></textarea>
+<label>Data do documento</label><input id=pat-up-data type=date>
+<label>Foto ou PDF</label><input id=pat-up-arquivo type=file accept="image/*,.pdf">
+<button id=pat-up-btn>Adicionar ao portal</button><div class=e id=pat-e-up role=alert></div><p class=muted id=pat-up-ok></p></div>
+<h3>Anotações desta patologia</h3><div id=pat-lista-notas></div>
+<h3>Documentos desta patologia</h3><div id=pat-lista-arquivos></div></section>
+<section id=linha><h2>Relatos em ordem cronológica</h2><p class=muted>Resumo ano a ano. Paciente: toque em EDITAR em cada relato para corrigir título, data, descrição e motivo. Ao salvar, fica no servidor e aparece igual no celular e no computador. Médico e fisioterapeuta só leem.</p><div id=anos></div></section>
+<section id=laudos><h2>Laudos e anexos</h2><p class=muted id=laudos-info></p><div id=lista-laudos></div></section>
+<section id=cartas><h2>Cartas para o INSS</h2><div id=lista-cartas></div></section>
+<section id=receitas><h2>Receitas</h2><div id=lista-receitas></div></section>
+<section id=fotos><h2>Fotos</h2><div id=lista-fotos></div></section>
+<section id=diario><h2>Diário de sintomas (resumo)</h2><div id=lista-diario></div></section>
+</div>
+<div id=viewer class=viewer hidden role=dialog aria-modal=true aria-label="Visualizador de imagens">
+<div class=viewer-inner>
+<div class=viewer-top><div><h2 id=viewer-title></h2><div id=viewer-counter aria-live=polite></div></div><button id=viewer-close class=viewer-close aria-label="Fechar visualizador">Fechar</button></div>
+<div id=viewer-stage class=viewer-stage>
+<button id=viewer-prev class="viewer-arrow viewer-prev" aria-label="Imagem anterior">‹</button>
+<img id=viewer-img alt="">
+<div id=viewer-pdf hidden style="color:#17251d;padding:40px;text-align:center"><b>Documento em PDF</b><p>Use Baixar imagem/PDF abaixo para abrir.</p></div>
+<button id=viewer-next class="viewer-arrow viewer-next" aria-label="Próxima imagem">›</button>
+</div>
+<div class=viewer-zoombar aria-label="Ampliação da imagem"><button type=button id=viewer-zoom class=viewer-zoom-main>AMPLIAR IMAGEM</button><button type=button id=viewer-zoom-in aria-label="Aumentar zoom">Zoom +</button><button type=button id=viewer-zoom-out aria-label="Diminuir zoom">Zoom −</button><button type=button id=viewer-zoom-reset>Tamanho normal</button><button type=button id=viewer-zoom-close>Fechar ampliação</button></div><div id=viewer-zoom-status class=viewer-zoom-status aria-live=polite></div>
+<div id=viewer-dots class=viewer-dots></div>
+<div class=viewer-meta>
+<div id=viewer-current></div>
+<div class=motive><b>Por que foi pedido / relato ligado</b><p id=viewer-motive></p><div id=viewer-fact></div></div>
+<div id=viewer-edit></div><div class=viewer-actions><button id=viewer-download>Baixar imagem</button><button id=viewer-download-pdf>Baixar PDF</button></div>
+<div class=e id=viewer-erro role=alert></div>
+</div>
+</div></div>
+</main>
+<script>
+var slug=new URLSearchParams(location.search).get("r")||"",ses=null,$=i=>document.getElementById(i),fichaEditando=false,fichaAtual=null;
+function erro(i,t){var e=$(i);e.textContent=t||"";e.style.display=t?"block":"none"}
+function el(tag,text,cls){var x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x}
+function autorLabel(n){var t={paciente:"Paciente",medico:"Médico",fisioterapeuta:"Fisioterapeuta"}[n.author_role]||"Profissional";return t+(n.author_name?" • "+n.author_name:"")}
+function dataBR(s){return s?new Date(s+"T12:00:00").toLocaleDateString("pt-BR"):"Sem data"}
+async function chamar(c){var r=await fetch("https://fkggnbomqnarnbxowghz.supabase.co/functions/v1/portal",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(c)}),d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.erro||"Falha de conexão.");return d}
+$("pdf").onclick=async()=>{erro("e2","");try{location.href=(await chamar({action:"download",session:ses,kind:"pdf"})).url}catch(e){erro("e2",e.message)}};
+
+var viewerItems=[],viewerIndex=0,viewerByPath={},touchX=null,touchY=null,zoomAtivo=false,zoomEscala=1,zoomX=0,zoomY=0,arrasto=null,pinca=null;
+function registrarViewer(d){viewerByPath={};var grupos={};(d.files||[]).forEach(x=>{if(x.group_id)(grupos[x.group_id]??=[]).push(x)});Object.values(grupos).forEach(g=>{g.sort((a,b)=>a.group_index-b.group_index);g.forEach(x=>viewerByPath[x.path]={items:g,index:x.group_index})});(d.files||[]).forEach(x=>{if(!viewerByPath[x.path])viewerByPath[x.path]={items:[x],index:0}})}
+function aplicarZoom(){var img=$("viewer-img"),stage=$("viewer-stage");img.style.transform=zoomAtivo?("translate("+zoomX+"px,"+zoomY+"px) scale("+zoomEscala+")"):"";stage.classList.toggle("ampliado",zoomAtivo);$("viewer-zoom").textContent=zoomAtivo?"IMAGEM AMPLIADA":"AMPLIAR IMAGEM";$("viewer-zoom-status").textContent=zoomAtivo?("Zoom "+Math.round(zoomEscala*100)+"% • arraste para mover • toque duas vezes para voltar"):"";["viewer-zoom-in","viewer-zoom-out","viewer-zoom-reset","viewer-zoom-close"].forEach(id=>$(id).disabled=!zoomAtivo)}
+function limitarZoom(){var stage=$("viewer-stage");var mx=Math.max(0,stage.clientWidth*(zoomEscala-1)/2+80),my=Math.max(0,stage.clientHeight*(zoomEscala-1)/2+80);zoomX=Math.max(-mx,Math.min(mx,zoomX));zoomY=Math.max(-my,Math.min(my,zoomY))}
+function definirZoom(escala){zoomAtivo=true;zoomEscala=Math.max(1,Math.min(5,escala));if(zoomEscala<=1){zoomX=zoomY=0}limitarZoom();aplicarZoom()}
+function ampliarImagem(){var x=viewerItems[viewerIndex];if(!x||/\.pdf$/i.test(x.path||"")||!x.url){erro("viewer-erro","Esta ampliação é para imagem. Para PDF, use Baixar PDF.");return}erro("viewer-erro","");definirZoom(zoomAtivo?zoomEscala+0.5:2)}
+function fecharAmpliacao(){zoomAtivo=false;zoomEscala=1;zoomX=zoomY=0;arrasto=null;pinca=null;aplicarZoom()}
+function abrirViewer(items,index){viewerItems=items.slice().sort((a,b)=>(a.group_index||0)-(b.group_index||0));viewerIndex=Math.max(0,Math.min(index||0,viewerItems.length-1));$("viewer").hidden=0;document.body.style.overflow="hidden";mostrarViewer();$("viewer-close").focus()}
+function abrirArquivo(x){var r=viewerByPath[x.path]||{items:[x],index:0};abrirViewer(r.items,r.index)}
+function fecharViewer(){fecharAmpliacao();$("viewer").hidden=1;document.body.style.overflow=""}
+function moverViewer(delta){if(viewerItems.length<2)return;viewerIndex=(viewerIndex+delta+viewerItems.length)%viewerItems.length;mostrarViewer()}
+function mostrarViewer(){var x=viewerItems[viewerIndex];if(!x)return;fecharAmpliacao();erro("viewer-erro","");
+$("viewer-title").textContent=x.group_title||x.title||"Documento";
+$("viewer-counter").textContent=(viewerIndex+1)+" de "+viewerItems.length+(x.group_label?" • "+x.group_label:"")+(viewerItems.length>1?" • passe para o lado":"");
+var isPdf=/\.pdf$/i.test(x.path||"");$("viewer-img").hidden=isPdf||!x.url;$("viewer-pdf").hidden=!isPdf;
+if(!isPdf&&x.url){$("viewer-img").src=x.url;$("viewer-img").alt=x.title||"Documento"}
+$("viewer-prev").hidden=$("viewer-next").hidden=viewerItems.length<2;
+$("viewer-current").innerHTML="";$("viewer-current").append(el("span",(x.doc_date?dataBR(x.doc_date)+" • ":"")+(x.group_label||x.title||"Arquivo"),"tag"),el("h3",x.title||"Arquivo"));if(x.description)$("viewer-current").append(el("p",x.description));if(x.edited)$("viewer-current").append(el("span","Editado pelo paciente","tag editado"));var ve=$("viewer-edit");ve.innerHTML="";botaoEditarArquivo(x,ve);
+$("viewer-motive").textContent=x.motive||"Motivo não registrado no relato";
+var fact=$("viewer-fact");fact.innerHTML="";if(x.linked_fact){var lf=x.linked_fact;fact.append(el("p","Fato ligado: "+dataBR(lf.date)+" • "+lf.title,"muted"));if(lf.doctor||lf.place)fact.append(el("p",[lf.doctor,lf.place].filter(Boolean).join(" • "),"muted"));var det=el("details");det.append(el("summary","Ver relato completo deste fato"),el("p",lf.description||""));fact.append(det)}
+$("viewer-download").textContent=isPdf?"Baixar PDF":"Baixar imagem";
+$("viewer-download-pdf").hidden=!x.pdf_path;$("viewer-zoom").disabled=isPdf||!x.url;$("viewer-zoom").textContent=isPdf?"PDF: use Baixar PDF":"AMPLIAR IMAGEM";
+var dots=$("viewer-dots");dots.innerHTML="";viewerItems.forEach((item,i)=>{var b=el("button",item.group_label||String(i+1));b.setAttribute("aria-current",i==viewerIndex?"true":"false");b.onclick=()=>{viewerIndex=i;mostrarViewer()};dots.append(b)});
+// preload neighbors for smooth swipe
+[viewerIndex-1,viewerIndex+1].forEach(i=>{var n=viewerItems[(i+viewerItems.length)%viewerItems.length];if(n&&n.url&&!/\.pdf$/i.test(n.path||"")){var im=new Image();im.src=n.url}})}
+async function baixarAtual(path){erro("viewer-erro","");try{location.href=(await chamar({action:"download",session:ses,kind:"file",path})).url}catch(e){erro("viewer-erro",e.message)}}
+$("viewer-close").onclick=fecharViewer;$("viewer-prev").onclick=()=>moverViewer(-1);$("viewer-next").onclick=()=>moverViewer(1);
+$("viewer-download").onclick=()=>baixarAtual(viewerItems[viewerIndex].path);
+$("viewer-download-pdf").onclick=()=>{var x=viewerItems[viewerIndex];if(x.pdf_path)baixarAtual(x.pdf_path)};
+$("viewer-zoom").onclick=ampliarImagem;
+$("viewer-zoom-in").onclick=()=>definirZoom(zoomEscala+0.5);
+$("viewer-zoom-out").onclick=()=>definirZoom(zoomEscala-0.5);
+$("viewer-zoom-reset").onclick=()=>{zoomEscala=1;zoomX=zoomY=0;aplicarZoom()};
+$("viewer-zoom-close").onclick=fecharAmpliacao;
+$("viewer-img").style.pointerEvents="auto";
+$("viewer-stage").addEventListener("dblclick",e=>{if(e.target.closest("button"))return;zoomAtivo?fecharAmpliacao():ampliarImagem()});
+$("viewer-stage").addEventListener("wheel",e=>{if(!zoomAtivo)return;e.preventDefault();definirZoom(zoomEscala+(e.deltaY<0?0.25:-0.25))},{passive:false});
+$("viewer-stage").addEventListener("touchstart",e=>{if(e.touches.length==2){var a=e.touches[0],b=e.touches[1];pinca={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),escala:zoomEscala};if(!zoomAtivo)definirZoom(1);touchX=touchY=null;return}touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
+$("viewer-stage").addEventListener("touchmove",e=>{if(pinca&&e.touches.length==2){e.preventDefault();var a=e.touches[0],b=e.touches[1],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);definirZoom(pinca.escala*d/Math.max(1,pinca.d))}},{passive:false});
+$("viewer-stage").addEventListener("touchend",e=>{if(pinca){if(e.touches.length<2)pinca=null;touchX=touchY=null;return}if(zoomAtivo||touchX==null)return;var dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;touchX=touchY=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)moverViewer(dx<0?1:-1)},{passive:true});
+var pointerX=null;
+$("viewer-stage").addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;if(zoomAtivo){arrasto={id:e.pointerId,x:e.clientX,y:e.clientY,zoomX:zoomX,zoomY:zoomY};$("viewer-stage").setPointerCapture(e.pointerId)}else if(e.pointerType=="mouse")pointerX=e.clientX});
+$("viewer-stage").addEventListener("pointermove",e=>{if(!arrasto||e.pointerId!=arrasto.id)return;zoomX=arrasto.zoomX+e.clientX-arrasto.x;zoomY=arrasto.zoomY+e.clientY-arrasto.y;limitarZoom();aplicarZoom()});
+function soltarPonteiro(e){if(arrasto&&e.pointerId==arrasto.id){arrasto=null;return}if(pointerX==null)return;var dx=e.clientX-pointerX;pointerX=null;if(!zoomAtivo&&Math.abs(dx)>55)moverViewer(dx<0?1:-1)}
+$("viewer-stage").addEventListener("pointerup",soltarPonteiro);
+$("viewer-stage").addEventListener("pointercancel",soltarPonteiro);
+document.addEventListener("keydown",e=>{if($("viewer").hidden)return;if(e.key=="Escape"){zoomAtivo?fecharAmpliacao():fecharViewer()}else if(e.key=="+"||e.key=="=")ampliarImagem();else if(e.key=="-")definirZoom(zoomEscala-0.5);else if(e.key=="0")fecharAmpliacao();else if(!zoomAtivo&&e.key=="ArrowRight")moverViewer(1);else if(!zoomAtivo&&e.key=="ArrowLeft")moverViewer(-1)});
+var dadosAtual=null,patSelecionada=null;
+function abrirPatologia(slug,rolar){patSelecionada=slug;var d=dadosAtual;if(!d)return;var x=(d.pathologies||[]).find(y=>y.slug==slug)||{slug,name:slug,description:""};
+$("patologia-detalhe").hidden=0;$("pat-titulo").textContent=x.name;$("pat-desc").textContent=x.description||"";
+$("nota-patologia").value=slug;$("up-patologia").value=slug;
+$("pat-escrever").hidden=!d.can_write_note;$("pat-adicionar").hidden=!d.can_upload;
+$("pat-escrever-info").textContent=d.role=="paciente"?"Você está escrevendo em "+x.name+". Fica salvo atrás do mesmo QR.":"O paciente liberou você para acrescentar uma observação em "+x.name+".";
+document.querySelectorAll(".pat-card").forEach(c=>c.setAttribute("aria-expanded",c.dataset.slug==slug?"true":"false"));
+var notas=(d.notes||[]).filter(n=>n.pathology==slug),ln=$("pat-lista-notas");ln.innerHTML="";
+notas.forEach(n=>{var i=el("div",null,"item");i.append(el("span",autorLabel(n)+" • "+dataBR(n.doc_date),"tag"),el("h4",n.title),el("p",n.text||""));ln.append(i)});
+if(!notas.length)ln.append(el("p","Nenhuma anotação nesta patologia ainda.","muted"));
+var arqs=(d.files||[]).filter(f=>(f.pathology||"coluna")==slug),la=$("pat-lista-arquivos");la.innerHTML="";
+arqs.forEach(f=>{var i=el("div",null,"item");i.append(el("span",dataBR(f.doc_date),"tag"),el("h4",f.title||"Arquivo"));if(f.group_title&&f.group_title!=f.title)i.append(el("p",f.group_title,"muted"));if(f.description)i.append(el("p",f.description));if(f.motive)i.append(el("p","Motivo: "+f.motive,"muted"));if(f.edited)i.append(el("span","Editado pelo paciente","tag editado"));var b=el("button","Abrir");b.style.width="auto";b.onclick=()=>abrirArquivo(f);i.append(b);botaoEditarArquivo(f,i);la.append(i)});
+if(!arqs.length)la.append(el("p","Nenhum documento nesta patologia ainda.","muted"));
+if(rolar!==false)$("patologia-detalhe").scrollIntoView({behavior:"smooth",block:"start"})}
+
+var filtroAtual="tudo";
+var TIPOS=[["tudo","Tudo"],["tomografia","Tomografia"],["ressonancia","Ressonância"],["raio-x","Raio-X"],["ultrassom","Ultrassom"],["cintilografia","Cintilografia"],["eletroneuromiografia","Eletroneuromiografia"],["cirurgia","Cirurgia"],["sintomas","Sintomas"],["cartas","Cartas INSS"],["receitas","Receitas"]];
+function norm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function tipoDe(texto,kind,category){var t=norm(texto);
+if(kind=="carta"||/carta.*inss|inss/.test(t)&&/carta/.test(t))return"cartas";
+if(kind=="receita"||/receita|receituario/.test(t))return"receitas";
+if(/tomografia|\btc\b/.test(t))return"tomografia";
+if(/ressonancia|\brm\b/.test(t))return"ressonancia";
+if(/cintilografia|spect/.test(t))return"cintilografia";
+if(/eletroneuromiografia|eletromiografia|enmg/.test(t))return"eletroneuromiografia";
+if(/ultrassonografia|ultrassom|\busg\b/.test(t))return"ultrassom";
+if(/raio-x|raios-x|radiografia|\brx\b|fluoroscopia/.test(t))return"raio-x";
+if(category=="cirurgia"||/cirurgia|artrodese|neuroestimulador|implante/.test(t))return"cirurgia";
+if(category=="sintoma"||/sintoma|dor|travamento|sensibilidade|queimacao|dormencia/.test(t))return"sintomas";
+return"outros"}
+function rotuloTipo(t){var x=TIPOS.find(y=>y[0]==t);return x?x[1]:"Outro"}
+function itensBusca(d){var itens=[];
+(d.timeline||[]).forEach(x=>itens.push({date:x.event_date,title:x.title,desc:x.description||"",type:tipoDe(x.title+" "+(x.description||""),null,x.category),fact:x,files:x.files||[]}));
+var vistos={};(d.files||[]).forEach(x=>{if(x.group_id){if(vistos[x.group_id])return;vistos[x.group_id]=1}
+itens.push({date:x.doc_date||(x.linked_fact&&x.linked_fact.date),title:x.group_title||x.title,desc:x.description||x.motive||"",type:tipoDe((x.group_title||x.title)+" "+(x.motive||""),x.kind,null),file:x})});
+return itens}
+
+function podeEditarFatos(d){return d&&(d.can_edit_facts!=null?!!d.can_edit_facts:d.role=="paciente")}
+function formEditarFato(x){
+var form=el("form",null,"fato-form");form.hidden=1;form.autocomplete="off";
+function campo(rotulo,controle,larga){var div=el("div",null,larga?"larga":null);var id="fato-"+x.fact_id+"-"+Math.random().toString(36).slice(2,8);var lab=el("label",rotulo);lab.htmlFor=id;controle.id=id;div.append(lab,controle);form.append(div);return controle}
+var titulo=el("input");titulo.maxLength=200;titulo.value=x.title||"";
+var data=el("input");data.type="date";data.value=x.event_date||"";
+var desc=el("textarea");desc.maxLength=20000;desc.value=x.description||"";
+var motivo=el("textarea");motivo.maxLength=2000;motivo.value=x.motive||"";motivo.placeholder="Por que foi pedido / relato ligado";
+campo("Título do relato",titulo);campo("Data",data);
+campo("Descrição / relato",desc,true);campo("Motivo",motivo,true);
+var acoes=el("div",null,"fato-acoes larga");
+var salvar=el("button","Salvar relato");salvar.type="submit";
+var cancelar=el("button","Cancelar","fato-cancelar");cancelar.type="button";
+acoes.append(salvar,cancelar);form.append(acoes);
+var erroBox=el("div",null,"e larga");erroBox.setAttribute("role","alert");form.append(erroBox);
+var okBox=el("p",null,"fato-ok larga");okBox.setAttribute("role","status");form.append(okBox);
+cancelar.onclick=function(){form.hidden=1;erroBox.textContent="";erroBox.style.display="none"};
+form.onsubmit=async function(ev){ev.preventDefault();erroBox.textContent="";erroBox.style.display="none";okBox.textContent="";
+if(!titulo.value.trim()){erroBox.textContent="Informe o título do relato.";erroBox.style.display="block";return}
+if(!data.value){erroBox.textContent="Informe a data.";erroBox.style.display="block";return}
+salvar.disabled=1;salvar.textContent="Salvando relato...";
+try{await chamar({action:"fact_update",session:ses,fact_id:x.fact_id,fact:{title:titulo.value.trim(),event_date:data.value,description:desc.value.trim(),motive:motivo.value.trim()}});
+render(await chamar({action:"list",session:ses}));
+var alvo=document.getElementById("linha");if(alvo)alvo.scrollIntoView({behavior:"smooth"})}
+catch(e){erroBox.textContent=e.message;erroBox.style.display="block"}
+finally{salvar.disabled=0;salvar.textContent="Salvar relato"}};
+return form}
+function botaoEditarFato(x,container){
+if(!podeEditarFatos(dadosAtual)||!x.fact_id)return;
+var acoes=el("div",null,"fato-acoes");
+var b=el("button","EDITAR","fato-editar");b.type="button";
+var form=formEditarFato(x);
+b.onclick=function(){form.hidden=!form.hidden;if(!form.hidden){var primeiro=form.querySelector("input");if(primeiro)primeiro.focus()}};
+acoes.append(b);container.append(acoes,form)}
+function podeEditarArquivos(d){return d&&(d.can_edit_files!=null?!!d.can_edit_files:d.role=="paciente")}
+function formEditarArquivo(x){
+var form=el("form",null,"fato-form");form.hidden=1;form.autocomplete="off";
+function campo(rotulo,controle,larga){var div=el("div",null,larga?"larga":null);var id="arquivo-"+x.file_id+"-"+Math.random().toString(36).slice(2,8);var lab=el("label",rotulo);lab.htmlFor=id;controle.id=id;div.append(lab,controle);form.append(div);return controle}
+var titulo=el("input");titulo.maxLength=200;titulo.value=x.title||"";
+var data=el("input");data.type="date";data.value=x.doc_date||"";
+var motivo=el("textarea");motivo.maxLength=2000;motivo.value=x.motive||"";motivo.placeholder="Por que foi pedido / relato ligado";
+var desc=el("textarea");desc.maxLength=20000;desc.value=x.description||"";desc.placeholder="Descrição deste registro";
+campo("Título do registro",titulo);campo("Data",data);
+campo("Motivo",motivo,true);campo("Descrição",desc,true);
+var acoes=el("div",null,"fato-acoes larga");
+var salvar=el("button","Salvar registro");salvar.type="submit";
+var cancelar=el("button","Cancelar","fato-cancelar");cancelar.type="button";
+acoes.append(salvar,cancelar);form.append(acoes);
+var erroBox=el("div",null,"e larga");erroBox.setAttribute("role","alert");form.append(erroBox);
+var okBox=el("p",null,"fato-ok larga");okBox.setAttribute("role","status");form.append(okBox);
+cancelar.onclick=function(){form.hidden=1;erroBox.textContent="";erroBox.style.display="none"};
+form.onsubmit=async function(ev){ev.preventDefault();erroBox.textContent="";erroBox.style.display="none";okBox.textContent="";
+if(!titulo.value.trim()){erroBox.textContent="Informe o título do registro.";erroBox.style.display="block";return}
+salvar.disabled=1;salvar.textContent="Salvando registro...";
+var estavaViewer=!$("viewer").hidden,caminho=x.path;
+try{await chamar({action:"file_update",session:ses,file_id:x.file_id,file:{title:titulo.value.trim(),doc_date:data.value||null,motive:motivo.value.trim(),description:desc.value.trim()}});
+render(await chamar({action:"list",session:ses}));
+if(estavaViewer){var novo=(dadosAtual.files||[]).find(f=>f.path==caminho);if(novo)abrirArquivo(novo)}}
+catch(e){erroBox.textContent=e.message;erroBox.style.display="block"}
+finally{salvar.disabled=0;salvar.textContent="Salvar registro"}};
+return form}
+function botaoEditarArquivo(x,container){
+if(!podeEditarArquivos(dadosAtual)||!x||!x.file_id)return;
+var acoes=el("div",null,"fato-acoes");
+var b=el("button","EDITAR","fato-editar");b.type="button";
+b.setAttribute("aria-label","Editar registro "+(x.title||"arquivo"));
+var form=formEditarArquivo(x);
+b.onclick=function(){form.hidden=!form.hidden;if(!form.hidden){var primeiro=form.querySelector("input");if(primeiro)primeiro.focus()}};
+acoes.append(b);container.append(acoes,form)}
+function renderRapido(d){var itens=itensBusca(d);
+var ultimaTc=itens.filter(x=>x.type=="tomografia").sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+var marco=(d.timeline||[]).find(x=>/sensibilidade entre as pernas/.test(norm(x.title)));
+var leitura=(d.timeline||[]).find(x=>/leitura conjunta/.test(norm(x.title)));
+var cards=[[d.timeline.length,"fatos no histórico"],[(d.files||[]).length,"arquivos"],[ultimaTc?dataBR(ultimaTc.date):"—","última tomografia"],[marco?"Março/2026":"—","episódio de travamento"],[leitura?dataBR(leitura.event_date):"—","leitura conjunta"]];
+var rr=$("resumo-rapido");rr.innerHTML="";cards.forEach(c=>{var x=el("div",null,"rapido-card");x.append(el("b",String(c[0])),el("span",c[1]));rr.append(x)});
+var fb=$("filtros");fb.innerHTML="";TIPOS.forEach(t=>{var n=t[0]=="tudo"?itens.length:itens.filter(x=>x.type==t[0]).length;var b=el("button",t[1]+" ("+n+")");b.type="button";b.setAttribute("aria-pressed",filtroAtual==t[0]?"true":"false");b.onclick=()=>{filtroAtual=t[0];renderRapido(d)};fb.append(b)});
+var q=norm($("busca").value),ord=$("ordem").value;
+var lista=itens.filter(x=>(filtroAtual=="tudo"||x.type==filtroAtual)&&(!q||norm(x.title+" "+x.desc+" "+rotuloTipo(x.type)+" "+dataBR(x.date)).includes(q)));
+lista.sort((a,b)=>ord=="desc"?String(b.date||"").localeCompare(String(a.date||"")):String(a.date||"").localeCompare(String(b.date||"")));
+$("resultado-info").textContent=lista.length+" item(ns) • "+rotuloTipo(filtroAtual)+" • "+(ord=="desc"?"mais recente primeiro":"mais antiga primeiro");
+var out=$("resultados");out.innerHTML="";
+lista.slice(0,80).forEach(x=>{var i=el("div",null,"item");i.append(el("span",dataBR(x.date)+" • "+rotuloTipo(x.type),"tag"),el("h4",x.title));
+if(x.desc)i.append(el("p",x.desc.length>260?x.desc.slice(0,260)+"…":x.desc,"muted"));
+var alvo=x.file||(x.files&&x.files[0]);
+if(alvo){var b=el("button","Abrir");b.style.width="auto";b.onclick=()=>abrirArquivo(alvo);i.append(b)}
+if(x.fact)botaoEditarFato(x.fact,i);if(x.file){if(x.file.edited)i.append(el("span","Editado pelo paciente","tag editado"));botaoEditarArquivo(x.file,i)}
+out.append(i)});
+if(!lista.length)out.append(el("p","Nada encontrado com esse filtro.","muted"));
+if(lista.length>80)out.append(el("p","Mostrando os 80 primeiros. Use a busca para afinar.","muted"))}
+$("busca").addEventListener("input",()=>{if(dadosAtual)renderRapido(dadosAtual)});
+$("ordem").addEventListener("change",()=>{if(dadosAtual)renderRapido(dadosAtual)});
+var FICHA_CAMPOS=[["ficha-nome","full_name"],["ficha-telefone","phone"],["ficha-endereco","address"],["ficha-emergencia","emergency_contact"],["ficha-sangue","blood_type"],["ficha-alergias","allergies"],["ficha-remedios","current_medications"],["ficha-cirurgias","surgeries"],["ficha-neuro","neurostimulator"],["ficha-observacoes","observations"]];
+function preencherFichaForm(p){FICHA_CAMPOS.forEach(function(c){var v=c[1]=="full_name"?(p.full_name||p.display_name||""):(p[c[1]]||"");$(c[0]).value=v})}
+function renderFicha(d){var p=d.profile||{};fichaAtual=p;var podeEditar=d.can_edit_profile!=null?!!d.can_edit_profile:d.role=="paciente";
+$("campos").innerHTML="";[["Nome",p.full_name||p.display_name],["Telefone",p.phone],["Endereço",p.address],["Contato de emergência",p.emergency_contact],["Tipo sanguíneo",p.blood_type],["Alergias",p.allergies],["Remédios atuais",p.current_medications],["Cirurgias",p.surgeries],["Neuroestimulador",p.neurostimulator],["Observações",p.observations]].forEach(function(c){var f=el("div",null,"field");f.append(el("b",c[0]),el("span",c[1]||"Não informado"));$("campos").append(f)});
+$("ficha-info").textContent=podeEditar?"Você pode editar sua ficha no celular ou no computador. Ao salvar, ela fica no servidor e aparece igual em qualquer aparelho. Médico e fisioterapeuta só leem.":"Ficha somente para leitura. Só o paciente pode editar.";
+$("ficha-atualizada").textContent=p.updated_at?"Última atualização da ficha: "+new Date(p.updated_at).toLocaleString("pt-BR"):"";
+$("ficha-editar").hidden=!podeEditar||fichaEditando;$("ficha-form").hidden=!fichaEditando;$("campos").hidden=fichaEditando;
+if(!fichaEditando)preencherFichaForm(p)}
+function fecharEdicaoFicha(){fichaEditando=false;$("ficha-form").hidden=1;$("campos").hidden=0;$("ficha-editar").hidden=!(dadosAtual&&(dadosAtual.can_edit_profile!=null?dadosAtual.can_edit_profile:dadosAtual.role=="paciente"));erro("e-ficha","")}
+$("ficha-editar").onclick=function(){if(!fichaAtual)return;fichaEditando=true;preencherFichaForm(fichaAtual);$("ficha-ok").textContent="";erro("e-ficha","");$("ficha-form").hidden=0;$("campos").hidden=1;$("ficha-editar").hidden=1;$("ficha").scrollIntoView({behavior:"smooth"});$("ficha-nome").focus()};
+$("ficha-cancelar").onclick=function(){if(fichaAtual)preencherFichaForm(fichaAtual);fecharEdicaoFicha()};
+$("ficha-form").onsubmit=async function(ev){ev.preventDefault();erro("e-ficha","");$("ficha-ok").textContent="";var perfil={};FICHA_CAMPOS.forEach(function(c){perfil[c[1]]=$(c[0]).value.trim()});
+if(!perfil.full_name)return erro("e-ficha","Informe o nome exibido na ficha.");
+var b=$("ficha-salvar");b.disabled=1;b.textContent="Salvando ficha...";
+try{await chamar({action:"profile_update",session:ses,profile:perfil});fichaEditando=false;render(await chamar({action:"list",session:ses}));$("ficha-ok").textContent="Ficha salva no servidor. Já aparece igual no celular e no computador.";$("ficha").scrollIntoView({behavior:"smooth"})}
+catch(e){erro("e-ficha",e.message)}finally{b.disabled=0;b.textContent="Salvar ficha"}};
+function render(d){dadosAtual=d;registrarViewer(d);["campos","lista-patologias","anos","lista-laudos","lista-cartas","lista-receitas","lista-fotos","lista-diario","lista-notas"].forEach(i=>$(i).innerHTML="");$("adicionar").hidden=!d.can_upload;$("escrever").hidden=!d.can_write_note;$("permissao").hidden=d.role!="paciente";$("escrever-info").textContent=d.role=="paciente"?"Você pode escrever direto aqui: diário, sintomas ou observação. Fica salvo atrás do mesmo QR.":"O paciente liberou você ("+({medico:"médico",fisioterapeuta:"fisioterapeuta"}[d.actor_type]||"profissional")+") para acrescentar uma observação.";$("perm-btn").textContent=d.settings&&d.settings.doctor_can_write?"Desligar: médico e fisioterapeuta não podem escrever":"Ligar: médico e fisioterapeuta podem acrescentar observação";$("perm-btn").dataset.v=d.settings&&d.settings.doctor_can_write?"1":"0";
+$("titulo").textContent=d.report.title||"Relato médico";$("pdf").disabled=!d.report.has_pdf;$("pdf").textContent=d.report.has_pdf?"Baixar relato em PDF":"PDF indisponível";
+var arquivos=d.files||[],cartas=arquivos.filter(x=>x.kind=="carta"),receitas=arquivos.filter(x=>x.kind=="receita"),laudos=arquivos.filter(x=>x.kind=="laudo"),fotos=arquivos.filter(x=>x.kind=="foto");
+$("resumo").textContent=d.timeline.length+" fatos em ordem cronológica, "+laudos.length+" laudos/anexos, "+cartas.length+" cartas do INSS, "+receitas.length+" receitas, "+fotos.length+" fotos e "+d.diary.length+" registros no diário.";
+renderFicha(d);
+d.pathologies.forEach(x=>{var i=el("button",null,"pat-card");i.type="button";i.dataset.slug=x.slug;i.setAttribute("aria-expanded",patSelecionada==x.slug?"true":"false");var nn=(d.notes||[]).filter(n=>n.pathology==x.slug).length;i.append(el("span","Patologia","tag"),el("h4",x.name),el("p",x.description||""),el("p",nn+" anotação(ões) nesta patologia","muted"),el("span","Abrir e escrever","abrir"));i.onclick=()=>abrirPatologia(x.slug);$("lista-patologias").append(i)});if(patSelecionada)abrirPatologia(patSelecionada,false);
+var porAno={};d.timeline.forEach(x=>{(porAno[x.event_date.slice(0,4)]??=[]).push(x)});
+Object.keys(porAno).sort().forEach(ano=>{var det=el("details");det.open=true;det.append(el("summary",ano+" ("+porAno[ano].length+" fatos)"));
+porAno[ano].forEach(x=>{var i=el("div",null,"item");i.append(el("span",(x.category||"fato")+" • "+dataBR(x.event_date)+(x.date_approx?" (aproximado)":""),"tag"),el("h4",x.title));
+if(x.description)i.append(el("p",x.description));if(x.motive)i.append(el("p","Motivo: "+x.motive,"muted"));if(x.edited)i.append(el("span","Editado pelo paciente","tag editado"));botaoEditarFato(x,i);var meta=[x.doctor,x.place,x.date_note,x.attachment_count?x.attachment_count+" imagem(ns) neste fato":null].filter(Boolean).join(" • ");if(meta)i.append(el("p",meta,"muted"));(x.files||[]).forEach(f=>{var caixa=el("div",null,"arquivo-thumb");if(f.url&&!/\.pdf$/i.test(f.path||"")){var a=el("button",null,"thumb-btn");a.type="button";a.setAttribute("aria-label","Abrir "+(f.title||"documento"));a.onclick=()=>abrirArquivo(f);var im=el("img");im.src=f.url;im.loading="lazy";im.alt=f.title||"Documento";im.style.cssText="width:150px;height:150px;object-fit:contain;border:1px solid #dde7df;border-radius:10px";a.append(im);caixa.append(a)}caixa.append(el("p",dataBR(f.doc_date)+" • "+(f.title||"Arquivo"),"muted"));if(f.description)caixa.append(el("p",f.description));if(f.edited)caixa.append(el("span","Editado pelo paciente","tag editado"));var abrirF=el("button","Abrir");abrirF.type="button";abrirF.style.width="auto";abrirF.onclick=()=>abrirArquivo(f);caixa.append(abrirF);botaoEditarArquivo(f,caixa);i.append(caixa)});det.append(i)});$("anos").append(det)});
+$("laudos-info").textContent="Paciente: toque em EDITAR em qualquer registro para corrigir título, data, motivo e descrição. Toque numa foto para abrir grande. Conjuntos como fotos e laudo da videocolonoscopia ficam num cartão só: passe para o lado, use as setas e baixe a imagem ou o PDF da página atual.";
+function agrupar(lista){var vistos={},saida=[];lista.forEach(x=>{if(x.group_id){if(vistos[x.group_id])return;vistos[x.group_id]=1;var itens=lista.filter(y=>y.group_id==x.group_id).sort((a,b)=>a.group_index-b.group_index);saida.push({group:true,items:itens,cover:itens[0]})}else saida.push({group:false,items:[x],cover:x})});return saida}
+function galeria(lista,id){var g=el("div",null,"gal");agrupar(lista).forEach(grupo=>{var x=grupo.cover,f=el("figure");
+if(x.url&&!/\.pdf$/i.test(x.path||"")){var im=el("img");im.src=x.url;im.loading="lazy";im.alt=x.group_title||x.title||"Documento";im.style.cursor="pointer";im.onclick=()=>abrirViewer(grupo.items,0);f.append(im)}
+f.append(el("figcaption",dataBR(x.doc_date)+" • "+(x.group_title||x.title||"Arquivo")));
+if(grupo.group)f.append(el("span",grupo.items.length+" imagens • passe para o lado: "+grupo.items.map(y=>y.group_label).join(" → "),"group-badge"));
+var mb=el("div");mb.style.cssText="background:#f3f7f4;border-radius:10px;padding:10px;margin:8px 0;text-align:left";if(x.description)mb.append(el("p",x.description));mb.append(el("b","Por que foi pedido / relato ligado"));mb.append(el("p",x.motive||"Motivo não registrado no relato"));if(x.edited)mb.append(el("span","Editado pelo paciente","tag editado"));if(x.linked_fact){var lf=x.linked_fact;mb.append(el("p","Fato ligado: "+dataBR(lf.date)+" • "+lf.title,"muted"));if(lf.doctor||lf.place)mb.append(el("p",[lf.doctor,lf.place].filter(Boolean).join(" • "),"muted"));var det2=el("details");det2.append(el("summary","Ver relato completo deste fato"),el("p",lf.description||""));mb.append(det2)}f.append(mb);
+var abrir=el("button",grupo.group?"Abrir e passar para o lado":"Abrir grande");abrir.style.cssText="background:#14532d;color:#fff";abrir.onclick=()=>abrirViewer(grupo.items,0);f.append(abrir);
+var listaArq=el("div",null,"arquivo-lista");grupo.items.forEach(function(item,idx){var li=el("div",null,"arquivo-item");li.append(el("span",dataBR(item.doc_date)+(item.group_label?" • "+item.group_label:""),"tag"),el("h5",item.title||"Arquivo"));if(item.description)li.append(el("p",item.description));if(item.motive)li.append(el("p","Motivo: "+item.motive,"muted"));if(item.edited)li.append(el("span","Editado pelo paciente","tag editado"));var ab=el("button","Abrir");ab.type="button";ab.style.width="auto";ab.onclick=()=>abrirViewer(grupo.items,idx);li.append(ab);botaoEditarArquivo(item,li);listaArq.append(li)});f.append(listaArq);
+if(!grupo.group){var bt=el("button","Baixar imagem");bt.onclick=async()=>{try{location.href=(await chamar({action:"download",session:ses,kind:"file",path:x.path})).url}catch(e){erro("e2",e.message)}};f.append(bt);if(x.pdf_path){var bp=el("button","Baixar PDF");bp.onclick=async()=>{try{location.href=(await chamar({action:"download",session:ses,kind:"file",path:x.pdf_path})).url}catch(e){erro("e2",e.message)}};f.append(bp)}}
+g.append(f)});
+if(!lista.length)$(id).append(el("p","Nenhum registro ainda.","muted"));else $(id).append(g)}
+renderRapido(d);galeria(laudos,"lista-laudos");galeria(cartas,"lista-cartas");galeria(receitas,"lista-receitas");galeria(fotos,"lista-fotos");
+(d.notes||[]).forEach(x=>{var i=el("div",null,"item");i.append(el("span",autorLabel(x)+" • "+({coluna:"Coluna",coracao:"Coração",outras:"Outras"}[x.pathology]||x.pathology)+" • "+dataBR(x.doc_date),"tag"),el("h4",x.title),el("p",x.text||""));$("lista-notas").append(i)});
+if(!(d.notes||[]).length)$("lista-notas").append(el("p","Nenhuma anotação ainda.","muted"));
+d.diary.forEach(x=>{var i=el("div",null,"item");i.append(el("span",dataBR(x.entry_date),"tag"),el("p",x.description||""));var m=[x.pain_where?"Onde dói: "+x.pain_where:null,x.pain!=null?"Dor: "+x.pain:null,x.meds?"Remédios: "+x.meds:null,x.limitations?"Limitações: "+x.limitations:null].filter(Boolean).join(" • ");if(m)i.append(el("p",m,"muted"));$("lista-diario").append(i)});
+}
+
+function lerArquivo(file){return new Promise((res,rej)=>{var r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(file)})}
+async function preparar(file){if(!file.type.startsWith("image/"))return file;
+try{var bmp=await createImageBitmap(file),max=1600,esc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+if(esc>=1&&file.size<2500000)return file;
+var c=document.createElement("canvas");c.width=Math.round(bmp.width*esc);c.height=Math.round(bmp.height*esc);
+c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+return await new Promise(r=>c.toBlob(r,"image/jpeg",0.85))}catch(e){return file}}
+async function enviarArquivo(pre){var E=pre?"pat-e-up":"e3",OK=pre?"pat-up-ok":"up-ok",A=pre?"pat-up-arquivo":"up-arquivo",T=pre?"pat-up-titulo":"up-titulo",M=pre?"pat-up-motivo":"up-motivo",D=pre?"pat-up-data":"up-data",TP=pre?"pat-up-tipo":"up-tipo",B=pre?"pat-up-btn":"up-btn";erro(E,"");$(OK).textContent="";var f=$(A).files[0],t=$(T).value.trim();
+if(!f)return erro(E,"Escolha a foto ou o PDF.");if(!t)return erro(E,"Escreva um título para o documento.");
+var b=$(B);b.disabled=1;b.textContent="Enviando...";
+try{var pronto=await preparar(f);if(pronto.size>8388608)throw Error("Arquivo muito grande. Limite de 8 MB.");
+await chamar({action:"upload",session:ses,pathology:pre?patSelecionada:$("up-patologia").value,kind:$(TP).value,title:t,date:$(D).value||null,motive:$(M).value.trim(),dataBase64:await lerArquivo(pronto)});
+$(T).value="";$(M).value="";$(A).value="";render(await chamar({action:"list",session:ses}));$(OK).textContent="Adicionado. Já aparece na lista abaixo e médico e fisioterapeuta veem pelo mesmo QR."}
+catch(e){erro(E,e.message)}finally{b.disabled=0;b.textContent="Adicionar ao portal"}}
+$("up-btn").onclick=()=>enviarArquivo(false);$("pat-up-btn").onclick=()=>enviarArquivo(true);
+
+async function salvarNota(pre){var E=pre?"pat-e-nota":"e4",OK=pre?"pat-nota-ok":"nota-ok",T=pre?"pat-nota-titulo":"nota-titulo",X=pre?"pat-nota-texto":"nota-texto",D=pre?"pat-nota-data":"nota-data",B=pre?"pat-nota-btn":"nota-btn";erro(E,"");$(OK).textContent="";var t=$(T).value.trim(),x=$(X).value.trim();
+if(!t||!x)return erro(E,"Escreva um título e o texto.");var b=$(B);b.disabled=1;b.textContent="Salvando...";
+try{await chamar({action:"note_add",session:ses,pathology:pre?patSelecionada:$("nota-patologia").value,title:t,date:$(D).value||null,text:x});
+$(T).value="";$(X).value="";render(await chamar({action:"list",session:ses}));$(OK).textContent="Anotação salva no portal."}
+catch(e){erro(E,e.message)}finally{b.disabled=0;b.textContent="Salvar anotação"}}
+$("nota-btn").onclick=()=>salvarNota(false);$("pat-nota-btn").onclick=()=>salvarNota(true);
+$("perm-btn").onclick=async()=>{erro("e5","");try{await chamar({action:"setting_set",session:ses,key:"doctor_can_write",value:$("perm-btn").dataset.v!="1"});render(await chamar({action:"list",session:ses}))}catch(e){erro("e5",e.message)}};
+function definirCodigoVisivel(visivel){var c=$("codigo"),b=$("mostrar-codigo");if(!c||!b)return;c.type=visivel?"text":"password";b.setAttribute("aria-pressed",visivel?"true":"false");b.setAttribute("aria-label",visivel?"Ocultar código de acesso":"Mostrar código de acesso");b.title=visivel?"Ocultar código":"Mostrar código";$("mostrar-codigo-texto").textContent=visivel?"Ocultar":"Mostrar"}
+if($("mostrar-codigo"))$("mostrar-codigo").onclick=function(){definirCodigoVisivel($("codigo").type=="password")};
+document.querySelectorAll("input[name=tipo]").forEach(r=>r.onchange=()=>{var t=document.querySelector("input[name=tipo]:checked").value;$("nome").placeholder=t=="paciente"?"Nome completo":"Seu nome completo";$("codigo").placeholder=t=="paciente"?"Código de acesso do paciente":"Código de profissional";$("codigo").setAttribute("aria-label",t=="paciente"?"Código de acesso do paciente":"Código de profissional");definirCodigoVisivel(false)});
+$("form").onsubmit=async ev=>{ev.preventDefault();erro("e1","");var b=$("entrar");b.disabled=1;b.textContent="Conferindo...";
+try{ses=(await chamar({action:"login",slug,name:$("nome").value,code:$("codigo").value,access_type:document.querySelector("input[name=tipo]:checked").value})).session;render(await chamar({action:"list",session:ses}));$("login").hidden=1;$("portal").hidden=0;$("codigo").value="";definirCodigoVisivel(false)}
+catch(e){ses=null;erro("e1",e.message)}finally{b.disabled=0;b.textContent="Entrar"}};
+function limparArmazenamentoLocal(){[localStorage,sessionStorage].forEach(function(store){try{Object.keys(store).forEach(function(k){if(/portal|relato|session|token|ses/i.test(k))store.removeItem(k)})}catch(e){}})}
+function sair(){fecharViewer();ses=null;dadosAtual=null;fichaEditando=false;fichaAtual=null;$("ficha-form").hidden=1;$("campos").hidden=0;$("ficha-editar").hidden=1;$("ficha-ok").textContent="";$("ficha-info").textContent="";$("ficha-atualizada").textContent="";patSelecionada=null;viewerItems=[];viewerIndex=0;viewerByPath={};filtroAtual="tudo";limparArmazenamentoLocal();
+["campos","lista-patologias","anos","lista-laudos","lista-cartas","lista-receitas","lista-fotos","lista-diario","lista-notas","resumo-rapido","filtros","resultados","anos","pat-lista-notas","pat-lista-arquivos"].forEach(function(i){if($(i))$(i).innerHTML=""});
+document.querySelectorAll("#portal input,#portal textarea").forEach(function(x){x.value=""});$("busca").value="";$("ordem").value="desc";$("titulo").textContent="Relato médico";$("resumo").textContent="";
+$("nome").value="";$("codigo").value="";definirCodigoVisivel(false);document.querySelector("input[name=tipo][value=paciente]").checked=true;$("nome").placeholder="Nome completo";$("codigo").placeholder="Código de acesso";$("codigo").setAttribute("aria-label","Código de acesso");
+if($("viewer-edit"))$("viewer-edit").innerHTML="";["e1","e2","e3","e4","e5","e-ficha","viewer-erro"].forEach(function(i){erro(i,"")});$("portal").hidden=1;$("login").hidden=0;window.scrollTo(0,0);$("nome").focus()}
+$("sair").onclick=sair;
+var resumoToggle=$("resumo-toggle"),resumoCorpo=$("resumo-corpo");
+if(resumoToggle&&resumoCorpo){resumoToggle.onclick=function(){var aberto=resumoToggle.getAttribute("aria-expanded")=="true";resumoCorpo.hidden=aberto;resumoToggle.setAttribute("aria-expanded",aberto?"false":"true");resumoToggle.textContent=aberto?"Mostrar resumo extenso":"Ocultar resumo extenso"}}
+
+if(!slug)erro("e1","Endereço incompleto. Use o QR do paciente.");
+</script></body></html>
