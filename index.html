@@ -1,4 +1,4 @@
-<!doctype html><!-- v56: botão Baixar relato em PDF menor (sem classe big, largura automática, padding e fonte menores), imediatamente acima do título Resumo extenso do relato; demais recursos da v55 preservados --><html lang=pt-BR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VitaLink &amp; Saúde Humana</title><meta name="theme-color" content="#123B55"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="VitaLink"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="icon-512.png" type="image/png" sizes="512x512"><link rel="apple-touch-icon" href="icon-192.png">
+<!doctype html><!-- v57: tópico 1 Início abaixo do logo/Sair, tópicos menores em faixa numerada compacta; botões em mistura de verde com azul (gradiente azul-petróleo -> verde), único vermelho é o botão Sair; PDF menor acima do Resumo e conteúdo na ordem do menu preservados da v56 --><html lang=pt-BR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VitaLink &amp; Saúde Humana</title><meta name="theme-color" content="#123B55"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="VitaLink"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="icon-512.png" type="image/png" sizes="512x512"><link rel="apple-touch-icon" href="icon-192.png">
 <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#F8FAFC;color:#0F172A;position:relative;min-height:100vh}main{max-width:820px;margin:auto;padding:18px 12px 40px;position:relative;z-index:1}section,.card{background:rgba(255,255,255,.95);backdrop-filter:blur(2px);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 2px 10px #0001}input,button,textarea{width:100%;padding:15px;border-radius:11px;font-size:1rem}textarea{border:1.5px solid #94A3B8;margin:6px 0 14px;min-height:130px}input{border:1.5px solid #94A3B8;margin:6px 0 14px}button{border:0;background:#0F4C81;color:#fff;font-weight:700;cursor:pointer}.big{padding:20px;font-size:1.2rem}.e{display:none;margin-top:14px;padding:12px;background:#fdecec;color:#7a1616;border-radius:10px;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.field{background:#F1F5F9;border-radius:12px;padding:12px}.field b{display:block;color:#0F4C81;margin-bottom:4px}.muted{color:#475569}.tag{display:inline-block;background:#E8F1F8;color:#0F4C81;border-radius:999px;padding:3px 9px;font-size:.85rem;font-weight:700}details{border-top:1px solid #E2E8F0;padding:10px 0}summary{cursor:pointer;font-weight:700}.item{border-top:1px solid #E2E8F0;padding:13px 0}.item h4{margin:5px 0}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{background:#0F4C81;color:#fff;text-decoration:none;padding:9px 12px;border-radius:999px;font-weight:700;font-size:.92rem}[hidden]{display:none!important}h2{margin-top:4px}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.gal figure{margin:0;border:1px solid #E2E8F0;border-radius:12px;padding:8px;background:#FFFFFF}.gal img{width:100%;height:220px;object-fit:contain;background:#fff;border-radius:8px}.gal figcaption{font-size:.88rem;margin:7px 0}.gal a{display:block;text-align:center;background:#0F4C81;color:#fff;text-decoration:none;padding:9px;border-radius:9px;font-weight:700;margin-top:6px}.gal button{padding:9px;margin-top:6px;background:#E8F1F8;color:#0F4C81}select{width:100%;padding:15px;border-radius:11px;font-size:1rem;border:1.5px solid #94A3B8;margin:6px 0 14px;background:#fff}label{font-weight:700}
 .viewer{position:fixed;inset:0;z-index:50;background:#0F172AF2;color:#fff;overflow:auto;padding:12px}
 .viewer-inner{max-width:900px;margin:auto}
@@ -551,6 +551,50 @@ section{scroll-margin-top:14px}
 
 /* v56 — botão do PDF menor, acima do Resumo extenso */
 #portal #pdf{width:auto;min-height:38px;padding:6px 12px;font-size:.86rem;line-height:1.15;border-radius:9px}
+
+/* v57 — verde misturado com azul nos botões; único vermelho: Sair */
+:root{--v57-azul:#0B3A63;--v57-petroleo:#0E6B7A;--v57-verde:#0F766E;--v57-grad:linear-gradient(135deg,var(--v57-azul),var(--v57-petroleo) 55%,var(--v57-verde));--v57-grad-hover:linear-gradient(135deg,#082C4C,#0B5563 55%,#0B5F57)}
+button{background:var(--v57-grad);border-color:var(--v57-petroleo);color:#fff}
+button:hover{background:var(--v57-grad-hover);border-color:var(--v57-verde)}
+/* secundários: branco com borda/texto verde-azul */
+.ficha-cancelar,.fato-cancelar,.sair-caixa .cancelar,.gal button,.filtros button,.senha-olho,.fato-editar,.btn-secundario,#portal .nav a{background:#fff!important;color:var(--v57-azul)!important;border:1.5px solid var(--v57-teal,#21A69A)!important}
+.ficha-cancelar:hover,.fato-cancelar:hover,.sair-caixa .cancelar:hover,.gal button:hover,.filtros button:hover,.senha-olho:hover,.fato-editar:hover,.btn-secundario:hover,#portal .nav a:hover{background:#E6F4F1!important;border-color:var(--v57-verde)!important;color:var(--v57-azul)!important}
+.filtros button[aria-pressed=true],.senha-olho[aria-pressed=true]{background:var(--v57-grad)!important;border-color:var(--v57-petroleo)!important;color:#fff!important}
+/* primários com regra forte nas versões anteriores */
+.btn-abrir,.gal a,.pat-card .abrir,.group-badge,.resumo-toggle,.entrar-direto{background:var(--v57-grad)!important;color:#fff!important;border-color:var(--v57-petroleo)!important}
+.btn-abrir:hover,.gal a:hover{background:var(--v57-grad-hover)!important;border-color:var(--v57-verde)!important}
+/* excluir deixa de ser vermelho: contorno verde-azul escuro (confirmação dupla continua) */
+.btn-excluir,.menu-excluir .btn-excluir{background:#fff!important;color:var(--v57-azul)!important;border:2px solid var(--v57-petroleo)!important}
+.btn-excluir:hover{background:#E6F4F1!important;border-color:var(--v57-verde)!important}
+/* cartões/botões de imagem continuam sem fundo */
+.pat-card,.thumb-btn,.pasta-btn,.pasta-thumb-btn{background:#fff}
+.thumb-btn,.pasta-btn{background:none!important;border:0!important;color:var(--texto)}
+.pasta-thumb-btn{background:var(--suave)!important;border:1px solid var(--borda)!important}
+/* visualizador: fechar/setas brancos, zoom principal verde-azul */
+.viewer-close,.viewer-arrow{background:#fff!important;color:var(--v57-azul)!important;border-color:#fff!important}
+.viewer-zoom-main{background:var(--v57-grad)!important;color:#fff!important}
+.viewer-dots button{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.viewer-dots button[aria-current="true"]{background:#fff!important;color:var(--v57-azul)!important}
+/* tópicos das áreas e barra inferior na mesma mistura */
+.area-titulo{background:var(--v57-grad)}
+#area-inicio .area-titulo{margin-top:14px}
+.barra-inferior{background:linear-gradient(180deg,var(--v57-petroleo),var(--v57-azul));border-top:2px solid rgba(33,166,154,.65)}
+.barra-inferior .bi-icone{background:radial-gradient(circle at 35% 30%,#2FB3A3,#0E6B7A 72%)}
+.barra-inferior a.ativo{box-shadow:inset 0 0 0 1.5px rgba(47,179,163,.9)}
+.barra-inferior a.ativo .bi-icone{background:radial-gradient(circle at 35% 30%,#34C759,#0F766E 75%);border-color:#A7F3D0;color:#fff}
+.pat-card:hover{background:#E6F4F1;border-color:var(--v57-teal,#21A69A)}
+.casos-toolbar button{background:#fff!important;color:var(--v57-azul)!important;border:1.5px solid var(--v57-teal,#21A69A)!important}
+.casos-toolbar button:hover{background:#E6F4F1!important;border-color:var(--v57-verde)!important}
+/* v57 — tópicos menores: faixa numerada compacta */
+.area-titulo{margin:16px 2px 4px;padding:6px 10px;font-size:1rem;gap:6px;border-radius:10px}
+.area-titulo .area-numero{width:22px;height:22px;font-size:.8rem}
+.area-titulo small{font-size:.78rem}
+#area-inicio .area-titulo{margin-top:10px}
+/* ÚNICO vermelho: Sair (e a confirmação de sair deste aparelho) */
+.cabecalho #sair{background:#fff!important;color:var(--erro)!important;border:1.5px solid #E4B7B7!important;box-shadow:none}
+.cabecalho #sair:hover{background:#FDF0F0!important;border-color:var(--erro)!important;color:#8F2F2F!important}
+.sair-caixa .perigo{background:var(--erro)!important;border-color:var(--erro)!important;color:#fff!important}
+.sair-caixa .perigo:hover{background:#991B1B!important;border-color:#991B1B!important}
 </style></head>
 <body><main>
 <section id=login><svg class=consulta-login aria-hidden=true focusable=false viewBox="0 0 720 520" role=presentation>
@@ -580,8 +624,8 @@ section{scroll-margin-top:14px}
 <input id=nome placeholder="Nome ou como te chamam" autocomplete=name required maxlength=120><div class=senha-wrap><input id=codigo placeholder="Código de acesso" type=password autocomplete=off autocapitalize=none spellcheck=false required maxlength=128 aria-label="Código de acesso"><button type=button id=mostrar-codigo class=senha-olho aria-controls=codigo aria-pressed=false aria-label="Mostrar código de acesso" title="Mostrar código"><svg aria-hidden=true focusable=false viewBox="0 0 24 24"><g class=olho-aberto><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx=12 cy=12 r=3/></g><g class=olho-fechado><path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.2 3.5M6.6 7.1A16.9 16.9 0 0 0 2 12s3.5 6 10 6c1.5 0 2.9-.3 4.1-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></g></svg><span id=mostrar-codigo-texto>Mostrar</span></button></div><label id=lembrar-aparelho class=lembrar-aparelho><input type=checkbox id=lembrar-dono checked><span><b>Lembrar de mim neste aparelho</b><br><span class=muted>Só para o dono/paciente. Não guarda sua senha.</span></span></label><button id=entrar>Entrar</button><div class=e id=e1 role=alert></div></form><p class=muted>O acesso é registrado com nome e tipo escolhido.</p><p id=aparelho-guardado class=muted hidden>Este aparelho lembra o endereço do QR, mas ele não é obrigatório: dá para entrar só com nome e código. A senha não fica guardada. <button type=button id=esquecer-aparelho style="width:auto;padding:4px 8px;font-size:.85rem;background:none;border:none;color:#0F4C81;text-decoration:underline;cursor:pointer">Esquecer este aparelho</button></p></section>
 <div id=portal hidden>
 <div class=area id=area-inicio data-area="Início">
-<h2 class=area-titulo><span class=area-numero>1</span><span aria-hidden=true>⌂</span> Início<small>Resumo do caso e acesso do médico e do fisioterapeuta.</small></h2>
 <section><div class=cabecalho><h1 id=titulo class="marca marca-logo"><img class="logo-vitalink logo-interna" src="logo-vitalink.png" alt="VitaLink &amp; Saúde Humana" width="466" height="404"></h1><button type=button id=sair aria-label="Sair do portal">SAIR</button></div><p class=muted style="margin:2px 0 8px;font-weight:600">Histórico completo. Cuidado conectado.</p><p class=muted id=resumo></p><p class=nav><a href="#area-inicio">Início</a><a href="#area-ficha">Ficha</a><a href="#area-diario">Diário</a><a href="#area-relato">Relato</a><a href="#area-exames">Exames</a></p></section>
+<h2 class=area-titulo><span class=area-numero>1</span><span aria-hidden=true>⌂</span> Início<small>Resumo do caso e acesso do médico e do fisioterapeuta.</small></h2>
 <section id=resumo-extenso class=resumo-extenso>
 <button id=pdf>Baixar relato em PDF</button><div class=e id=e2 role=alert></div>
 <h2>Resumo extenso do relato</h2>
