@@ -1,0 +1,26 @@
+{
+  "name": "EIXO SAÚDE",
+  "short_name": "Eixo Saúde",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0F4C81",
+  "background_color": "#F8FAFC",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "Histórico completo. Cuidado conectado."
+}
