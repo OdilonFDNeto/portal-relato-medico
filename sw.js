@@ -1,11 +1,11 @@
-// VitaLink & Saúde Humana — service worker v102
+// VitaLink & Saúde Humana — service worker v103
 // Atualização automática: a versão nova instala, assume o controle na hora
 // (skipWaiting + clients.claim) e a página recarrega uma vez ao perceber a
 // troca de controlador. Apagar caches antigos NÃO apaga o localStorage,
 // então o login lembrado do dono neste aparelho continua guardado.
 // Cache SOMENTE do shell estático. Nunca cacheia respostas clínicas,
 // chamadas de API (Supabase/Edge Functions), exames, PDFs ou imagens de laudos.
-const CACHE = "vitalink-shell-v102";
+const CACHE = "vitalink-shell-v103";
 const SHELL = [
   "./",
   "./index.html",
